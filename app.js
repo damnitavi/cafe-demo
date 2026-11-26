@@ -426,11 +426,10 @@
     });
   }
 
-  render();
+ render();
 
-  /* Commercial values and specials come from the same data /admin edits. */
-  (function applySettings() {
-    var settings = (window.MENU && window.MENU.settings) || {};
+  function applySettings(settingsObj) {
+    var settings = settingsObj || (window.MENU && window.MENU.settings) || {};
     $$("[data-setting]").forEach(function (node) {
       var key = node.getAttribute("data-setting");
       if (key === "avgForTwo" && settings.avgForTwo != null) {
@@ -443,9 +442,9 @@
         node.textContent = settings.offersStrip;
       }
     });
-  })();
+  }
 
-  (function syncSpecials() {
+  function syncSpecials() {
     $$("[data-special]").forEach(function (card) {
       var wanted = card.getAttribute("data-special");
       var found = null;
@@ -476,7 +475,28 @@
         media.append(zoomBtn);
       }
     });
-  })();
+  }
+
+  function syncLiveMenu() {
+    fetch("/api/menu", { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (live) {
+        if (!live || !Array.isArray(live.categories)) return;
+        window.MENU = live;
+        data = live.categories;
+        if (!data.some(function (c) { return c.id === state.cat; }) && data.length) {
+          state.cat = data[0].id;
+        }
+        render();
+        applySettings(live.settings);
+        syncSpecials();
+      })
+      .catch(function () {});
+  }
+
+  applySettings();
+  syncSpecials();
+  syncLiveMenu();
 
   /* ------------------------------------------------------------- Booking */
   var form = $("#bookingForm");
