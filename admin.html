@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Menu admin — adda&amp;co.</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin">
+
+<section class="login" id="login">
+  <form class="login__card" id="loginForm" novalidate>
+    <p class="login__brand">adda<span>&amp;</span>co.</p>
+    <h1>Menu admin</h1>
+    <p class="login__hint">Sign in with the admin account. The username lives in <code>.admin-user</code> and the password in <code>.admin-password</code>, both at the root of the project folder.</p>
+    <div class="field">
+      <label for="user">Username</label>
+      <input id="user" type="text" autocomplete="username" required autofocus>
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+    </div>
+    <p class="login__err" id="loginErr" role="alert"></p>
+    <button class="btn btn--primary btn--full" type="submit" id="loginBtn">Sign in</button>
+    <p class="login__foot">Local only — this page is not linked from the public site and cannot be reached without the password.</p>
+  </form>
+</section>
+
+<div class="shell" id="app" hidden>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="mark">adda<span class="amp">&amp;</span>co.</span>
+      <span class="tag">menu admin</span>
+    </div>
+    <div class="topbar__state" id="stateWrap">
+      <span class="dot" id="stateDot" aria-hidden="true"></span>
+      <span id="stateText">Saved</span>
+    </div>
+    <div class="topbar__actions">
+      <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">View site</a>
+      <button class="btn btn--ghost btn--sm" id="exportBtn" type="button">Export JSON</button>
+      <button class="btn btn--ghost btn--sm" id="logoutBtn" type="button">Log out</button>
+      <button class="btn btn--primary btn--sm" id="saveBtn" type="button">Save changes</button>
+    </div>
+  </header>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+
+  <main class="workspace">
+    <section class="panel panel--list" aria-label="Dishes">
+      <div class="panel__head">
+        <label class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l4 4" stroke="currentColor" stroke-width="1.5"/></svg>
+          <input id="itemSearch" type="search" placeholder="Search all dishes" aria-label="Search all dishes">
+        </label>
+        <div class="cats" id="cats" role="group" aria-label="Menu sections"></div>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="panel__foot">
+        <button class="btn btn--ghost btn--sm" id="addItem" type="button">+ New dish</button>
+        <button class="btn btn--ghost btn--sm" id="catSettings" type="button">Section settings</button>
+      </div>
+    </section>
+
+    <section class="panel panel--editor" aria-label="Editor">
+      <div class="placeholder" id="placeholder">
+        <p class="eyebrow">Nothing selected</p>
+        <h2>Pick a dish to edit.</h2>
+        <p>Photographs, prices, descriptions, ratings, labels and availability are all saved straight to <code>menu.json</code> and rebuilt into <code>menu-data.js</code> for the site.</p>
+        <button class="btn btn--ghost btn--sm" id="openSettings" type="button">Commercial settings</button>
+      </div>
+
+      <form class="editor" id="itemForm" hidden>
+        <div class="editor__head">
+          <p class="eyebrow" id="itemCrumb">Dish</p>
+          <h2 id="itemHeading">Dish</h2>
+        </div>
+
+        <div class="editor__body">
+          <div class="editor__photo">
+            <div class="photo">
+              <img id="photoImg" alt="Dish photograph preview">
+              <span class="photo__empty" id="photoEmpty">No photo</span>
+              <label class="photo__upload">
+                Replace photo
+                <input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp">
+              </label>
+            </div>
+            <p class="hint" id="uploadHint">JPG, PNG or WebP up to 8 MB. Saved into <code>assets/img/menu/</code>.</p>
+            <div class="field">
+              <label for="fImg">Image path</label>
+              <input id="fImg" type="text" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="editor__fields">
+            <div class="field">
+              <label for="fName">Name</label>
+              <input id="fName" type="text" maxlength="90" required>
+            </div>
+            <div class="field">
+              <label for="fDesc">Description</label>
+              <textarea id="fDesc" rows="2" maxlength="400"></textarea>
+            </div>
+
+            <div class="grid2">
+              <div class="field">
+                <label for="fPrice">Price (₹)</label>
+                <input id="fPrice" type="number" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="fRating">Rating (0–5)</label>
+                <input id="fRating" type="number" min="0" max="5" step="0.1">
+              </div>
+              <div class="field">
+                <label for="fReviews">Review count</label>
+                <input id="fReviews" type="number" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="fDiet">Diet</label>
+                <select id="fDiet">
+                  <option value="veg">Vegetarian</option>
+                  <option value="nonveg">Non-vegetarian</option>
+                  <option value="none">Not applicable</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fSpice">Spice</label>
+                <select id="fSpice">
+                  <option value="0">None</option>
+                  <option value="1">Mild</option>
+                  <option value="2">Medium</option>
+                  <option value="3">Hot</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fPrep">Prep (min)</label>
+                <input id="fPrep" type="number" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="fKcal">Calories</label>
+                <input id="fKcal" type="number" min="0" step="1">
+              </div>
+              <div class="field">
+                <label for="fServes">Serves</label>
+                <input id="fServes" type="number" min="1" step="1">
+              </div>
+            </div>
+
+            <fieldset class="checks">
+              <legend>Labels &amp; availability</legend>
+              <label class="check"><input type="checkbox" id="fStar"><span>Bestseller</span></label>
+              <label class="check"><input type="checkbox" id="fNew"><span>New</span></label>
+              <label class="check"><input type="checkbox" id="fVegan"><span>Vegan option</span></label>
+              <label class="check"><input type="checkbox" id="fSold"><span>Sold out</span></label>
+              <label class="check"><input type="checkbox" id="fHidden"><span>Hide from the site</span></label>
+            </fieldset>
+
+            <div class="editor__actions">
+              <button class="btn btn--danger btn--sm" id="deleteItem" type="button">Delete dish</button>
+              <p class="hint">Changes are written when you press <b>Save changes</b> (Ctrl/⌘ + S).</p>
+            </div>
+          </div>
+        </div>
+      </form>
+
+      <form class="editor" id="catForm" hidden>
+        <div class="editor__head">
+          <p class="eyebrow">Section</p>
+          <h2 id="catHeading">Section</h2>
+        </div>
+        <div class="field">
+          <label for="cName">Name</label>
+          <input id="cName" type="text" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="cNote">Note printed under the section title</label>
+          <textarea id="cNote" rows="3" maxlength="400"></textarea>
+        </div>
+        <p class="hint">ID <code id="cId"></code> · <span id="cCount"></span> · the tab on the site is a short label, chosen automatically.</p>
+        <div class="editor__actions">
+          <button class="btn btn--danger btn--sm" id="deleteCat" type="button">Delete section</button>
+        </div>
+      </form>
+
+      <form class="editor" id="setForm" hidden>
+        <div class="editor__head">
+          <p class="eyebrow">Commercial values</p>
+          <h2>Service settings</h2>
+        </div>
+        <div class="field">
+          <label for="sAvg">Average cost for two (₹)</label>
+          <input id="sAvg" type="number" min="0" step="50">
+          <p class="hint">Printed in the hero, next to “For two”.</p>
+        </div>
+        <div class="field">
+          <label for="sGst">GST included (%)</label>
+          <input id="sGst" type="number" min="0" max="50" step="0.5">
+          <p class="hint">Printed in the footer line on every page.</p>
+        </div>
+        <div class="field">
+          <label for="sOffers">Offers strip</label>
+          <textarea id="sOffers" rows="3" maxlength="300"></textarea>
+          <p class="hint">The small print under the Combos cards.</p>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

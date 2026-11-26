@@ -1,0 +1,5 @@
+# Never upload admin credentials or the local-only server to a public host.
+.admin-user
+.admin-password
+server.js
+menu.json
