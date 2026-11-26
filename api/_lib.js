@@ -1,4 +1,4 @@
-const crypto = require("crypto");
+﻿const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 
@@ -141,8 +141,7 @@ async function getMenu() {
     return typeof stored === "string" ? JSON.parse(stored) : stored;
   }
   // Seed Redis from bundled menu.json on very first request
-  const seedPath = path.join(process.cwd(), "menu.json");
-  const initial = JSON.parse(fs.readFileSync(seedPath, "utf8"));
+  const initial = require("../menu.json");
   await redis("SET", MENU_KEY, JSON.stringify(initial));
   return initial;
 }
