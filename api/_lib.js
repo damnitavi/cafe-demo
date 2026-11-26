@@ -141,7 +141,7 @@ async function getMenu() {
     return typeof stored === "string" ? JSON.parse(stored) : stored;
   }
   // Seed Redis from bundled menu.json on very first request
-  const initial = require("../menu.json");
+  const initial = require("./_seed.json");
   await redis("SET", MENU_KEY, JSON.stringify(initial));
   return initial;
 }
